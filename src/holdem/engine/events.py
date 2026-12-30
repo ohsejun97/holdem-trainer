@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from holdem.core.actions import ActionType, Street
+from holdem.core.actions import ActionTaken, Street
 from holdem.core.cards import Card
 
 
@@ -31,20 +31,6 @@ class HoleCardsDealt:
 class BoardDealt:
     street: Street
     cards: tuple[Card, ...]
-
-
-@dataclass(frozen=True, slots=True)
-class ActionTaken:
-    seat: int
-    street: Street
-    type: ActionType
-    paid: int
-    """이 액션으로 새로 낸 칩."""
-    street_bet: int
-    """액션 뒤 이번 라운드에 낸 총액."""
-    is_all_in: bool
-    pot_before: int
-    to_call_before: int
 
 
 @dataclass(frozen=True, slots=True)

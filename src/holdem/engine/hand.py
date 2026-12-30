@@ -2,13 +2,12 @@
 
 from collections.abc import Sequence
 
-from holdem.core.actions import Action, LegalActions, Street
+from holdem.core.actions import Action, ActionTaken, LegalActions, Street
 from holdem.core.cards import Card
 from holdem.core.hand_rank import evaluate
 from holdem.engine.betting import BettingRound, IllegalActionError
 from holdem.engine.deck import Deck
 from holdem.engine.events import (
-    ActionTaken,
     BlindPosted,
     BoardDealt,
     Event,
@@ -76,6 +75,11 @@ class HandState:
     @property
     def is_complete(self) -> bool:
         return self.current_actor is None
+
+    @property
+    def deck_order(self) -> tuple[Card, ...]:
+        """섞인 덱 전체. 기록용이며 플레이어에게 넘기면 안 된다."""
+        return self._deck.order
 
     @property
     def pot(self) -> int:

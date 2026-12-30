@@ -5,27 +5,14 @@ from random import Random
 
 import pytest
 
-from holdem.core.actions import Action
+from holdem.core.actions import ActionTaken
 from holdem.core.hand_rank import evaluate
 from holdem.engine.deck import Deck
-from holdem.engine.events import ActionTaken, HandEnded, HandsRevealed
+from holdem.engine.events import HandEnded, HandsRevealed
 from holdem.engine.hand import HandState
-from tests.helpers import events_of, stacks_of
+from tests.helpers import events_of, random_action, stacks_of
 
 HANDS_PER_SEED = 1_000
-
-
-def random_action(hand: HandState, rng: Random) -> Action:
-    legal = hand.legal_actions()
-    choices = [Action.check()] * 3 if legal.can_check else [Action.fold(), Action.call()] * 2
-    if legal.can_raise:
-        spread = min(legal.max_raise_to, legal.min_raise_to * 3)
-        choices += [
-            legal.raise_action(legal.min_raise_to),
-            legal.raise_action(rng.randint(legal.min_raise_to, spread)),
-            legal.raise_action(legal.max_raise_to),
-        ]
-    return rng.choice(choices)
 
 
 def expected_payout(hand: HandState, start: list[int]) -> list[float]:

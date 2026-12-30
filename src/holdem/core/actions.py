@@ -106,3 +106,24 @@ class LegalActions:
                     action.type == self.raise_type
                     and self.min_raise_to <= action.to <= self.max_raise_to
                 )
+
+
+@dataclass(frozen=True, slots=True)
+class ActionTaken:
+    """공개된 액션 하나. 엔진 이벤트, PlayerView, 핸드 기록이 함께 쓴다."""
+
+    seat: int
+    street: Street
+    type: ActionType
+    paid: int
+    """이 액션으로 새로 낸 칩."""
+    street_bet: int
+    """액션 뒤 이번 라운드에 낸 총액."""
+    is_all_in: bool
+    pot_before: int
+    to_call_before: int
+
+    def to_action(self) -> Action:
+        """엔진에 다시 넣을 수 있는 액션으로 바꾼다. 재생에 쓴다."""
+        amount = self.street_bet if self.type in (ActionType.BET, ActionType.RAISE) else 0
+        return Action(self.type, amount)
