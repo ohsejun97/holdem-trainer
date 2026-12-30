@@ -12,3 +12,11 @@ uv sync
 uv run holdem        # 실행
 uv run pytest        # 테스트
 ```
+
+화면 없이 봇끼리 치고 기록을 재생할 수도 있습니다.
+
+```bash
+uv run python -m holdem.cli simulate --hands 1000 --db sim.db
+uv run python -m holdem.cli verify --db sim.db
+uv run python -m holdem.cli replay --db sim.db --hand 1
+```
