@@ -32,6 +32,18 @@ class HandCategory(IntEnum):
     STRAIGHT_FLUSH = 8
 
 
+CATEGORY_NAMES: Final = {
+    HandCategory.HIGH_CARD: "하이카드",
+    HandCategory.PAIR: "원페어",
+    HandCategory.TWO_PAIR: "투페어",
+    HandCategory.THREE_OF_A_KIND: "트리플",
+    HandCategory.STRAIGHT: "스트레이트",
+    HandCategory.FLUSH: "플러시",
+    HandCategory.FULL_HOUSE: "풀하우스",
+    HandCategory.FOUR_OF_A_KIND: "포카드",
+    HandCategory.STRAIGHT_FLUSH: "스트레이트 플러시",
+}
+
 CATEGORY_SHIFT: Final = 20
 RANK_SHIFTS: Final = (16, 12, 8, 4, 0)
 WHEEL: Final = [14, 5, 4, 3, 2]

@@ -5,6 +5,7 @@ from typing import Final
 
 RANK_CHARS: Final = "23456789TJQKA"
 SUIT_CHARS: Final = "cdhs"  # 클럽, 다이아몬드, 하트, 스페이드
+SUIT_SYMBOLS: Final = "♣♦♥♠"
 DECK_SIZE: Final = 52
 
 
@@ -37,6 +38,11 @@ class Card(int):
         """무늬 번호 0~3. 무늬 사이에 높고 낮음은 없다."""
         return int(self) % 4
 
+    @property
+    def label(self) -> str:
+        """사람이 읽는 표기. 예: 10♥"""
+        return RANK_CHARS[self.rank - 2].replace("T", "10") + SUIT_SYMBOLS[self.suit]
+
     def __str__(self) -> str:
         return RANK_CHARS[self.rank - 2] + SUIT_CHARS[self.suit]
 
@@ -51,6 +57,10 @@ def parse_cards(text: str) -> tuple[Card, ...]:
 
 def format_cards(cards: Iterable[Card]) -> str:
     return " ".join(str(card) for card in cards)
+
+
+def card_labels(cards: Iterable[Card]) -> str:
+    return " ".join(card.label for card in cards)
 
 
 ALL_CARDS: Final[tuple[Card, ...]] = tuple(Card(i) for i in range(DECK_SIZE))

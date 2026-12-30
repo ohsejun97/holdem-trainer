@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 
 from holdem.core.actions import ActionTaken, ActionType, Street
-from holdem.core.cards import format_cards
+from holdem.core.cards import card_labels
 from holdem.engine.events import (
     BlindPosted,
     BoardDealt,
@@ -33,15 +33,15 @@ def narrate(event: Event, names: Sequence[str]) -> str | None:
             blind = "빅 블라인드" if event.is_big_blind else "스몰 블라인드"
             return f"{names[event.seat]}: {blind} {event.amount:,}"
         case HoleCardsDealt():
-            return f"{names[event.seat]}의 패: {format_cards(event.cards)}"
+            return f"{names[event.seat]}의 패: {card_labels(event.cards)}"
         case BoardDealt():
-            return f"{STREET_NAMES[event.street]}: {format_cards(event.cards)}"
+            return f"{STREET_NAMES[event.street]}: {card_labels(event.cards)}"
         case ActionTaken():
             return f"{names[event.seat]}: {_describe_action(event)}"
         case UncalledBetReturned():
             return f"콜되지 않은 {event.amount:,}을 {names[event.seat]}에게 돌려줍니다."
         case HandsRevealed():
-            shown = ", ".join(f"{names[s]} {format_cards(cards)}" for s, cards in event.hands)
+            shown = ", ".join(f"{names[s]} {card_labels(cards)}" for s, cards in event.hands)
             return f"패를 공개합니다. {shown}"
         case PotAwarded():
             pot = "팟" if event.index == 0 else f"사이드팟 {event.index}"
