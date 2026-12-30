@@ -62,6 +62,19 @@ def test_coach_reader_cannot_reach_the_full_hand_store() -> None:
     assert not reached & {"holdem.storage.database", "holdem.storage.replay"}
 
 
+def test_ui_does_not_touch_the_full_hand_state() -> None:
+    """화면은 세션이 걸러 준 이벤트와 PlayerView만 쓴다."""
+    hidden = {"holdem.engine.hand", "holdem.engine.deck", "holdem.session.view_builder"}
+    graph = build_import_graph(PACKAGE)
+    ui_modules = [module for module in graph if layer_of(module) == "ui"]
+    assert ui_modules
+    for module in ui_modules:
+        assert not graph[module] & hidden, module
+    for path in (PACKAGE / "ui").rglob("*.py"):
+        source = path.read_text(encoding="utf-8")
+        assert "session._" not in source and "deck_order" not in source, path
+
+
 @pytest.mark.parametrize("package", RESTRICTED)
 def test_restricted_packages_have_no_back_doors(package: str) -> None:
     """이름으로 모듈을 불러오거나 DB, 메모리를 뒤지는 도구를 쓰지 않는다."""

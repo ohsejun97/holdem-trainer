@@ -8,6 +8,7 @@ on:
     tags: ["v*"]
     paths:
       - "packaging/**"
+      - "src/holdem/ui/**"
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/build-windows.yml"
