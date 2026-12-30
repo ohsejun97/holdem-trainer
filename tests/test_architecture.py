@@ -18,6 +18,8 @@ ALLOWED = {
     "analysis": {"core", "view", "analysis"},
     "bots": {"core", "view", "analysis", "bots"},
     "engine": {"core", "engine"},
+    "session": {"core", "view", "analysis", "bots", "engine", "session"},
+    "storage": {"core", "view", "analysis", "bots", "engine", "session", "storage"},
 }
 RESTRICTED = ["view", "analysis", "bots"]
 
@@ -52,6 +54,12 @@ def test_only_ui_uses_qt() -> None:
     for path in PACKAGE.rglob("*.py"):
         if "ui" not in path.relative_to(PACKAGE).parts:
             assert "PySide6" not in path.read_text(encoding="utf-8"), path
+
+
+def test_coach_reader_cannot_reach_the_full_hand_store() -> None:
+    """복기용 조회가 모든 패를 읽는 저장소를 거치지 않는다."""
+    reached = reachable(build_import_graph(PACKAGE), "holdem.storage.coach_reader")
+    assert not reached & {"holdem.storage.database", "holdem.storage.replay"}
 
 
 @pytest.mark.parametrize("package", RESTRICTED)
