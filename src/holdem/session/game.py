@@ -37,6 +37,11 @@ class SessionConfig:
     starting_stack: int = 5000
     reset_stacks: bool = False
     """True면 매 핸드 시작 스택으로 되돌린다(봇 측정용). 실제 플레이는 파산할 때만 리바이한다."""
+    shuffle_bots: bool = False
+    """True면 매 핸드 어느 자리에서 어떤 봇이 칠지 섞는다. 칩은 자리에 남는다.
+
+    칩이 봇을 따라가면 스택 크기로 누가 어디로 옮겼는지 알 수 있다.
+    """
 
 
 class GameSession:
@@ -61,8 +66,12 @@ class GameSession:
         self.total_rebuys = [0] * len(players)
         self.hand_number = first_hand - 1
 
-        self._players = tuple(players)
+        self._lineup = tuple(players)
+        self._players = self._lineup
+        """이번 핸드의 좌석 순서. 봇을 섞으면 핸드마다 달라진다."""
         self._seeds = SeedSource(session_seed)
+        self.delay_rng = self._seeds.delay_rng(first_hand)
+        """봇이 생각하는 시간을 정하는 난수. 봇의 결정과 분리되어 있다."""
         self._recorder = recorder
         self._hand: HandState | None = None
         self._bot_rngs: list[np.random.Generator] = []
@@ -95,7 +104,10 @@ class GameSession:
             raise ValueError("진행 중인 핸드가 끝나지 않았습니다")
         self._refill_stacks()
         self.hand_number += 1
+        if self.config.shuffle_bots:
+            self._players = self._shuffled_players()
         self._decisions = []
+        self.delay_rng = self._seeds.delay_rng(self.hand_number)
         self._bot_rngs = [
             self._seeds.bot_rng(self.hand_number, seat) for seat in range(len(self._players))
         ]
@@ -156,6 +168,13 @@ class GameSession:
         for bot, result in zip(self._players, net, strict=True):
             if bot is not None:
                 bot.on_hand_end(HandOutcome(result, self.config.big_blind))
+
+    def _shuffled_players(self) -> tuple[Bot | None, ...]:
+        """사람은 제자리에 두고 봇끼리만 섞는다."""
+        bots = [bot for bot in self._lineup if bot is not None]
+        self._seeds.seating_rng(self.hand_number).shuffle(bots)
+        remaining = iter(bots)
+        return tuple(None if bot is None else next(remaining) for bot in self._lineup)
 
     def _refill_stacks(self) -> None:
         start = self.config.starting_stack

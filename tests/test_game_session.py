@@ -199,3 +199,22 @@ def test_actions_in_record_match_events() -> None:
     session, rng = new_session(recorder), np.random.default_rng(1)
     events = play_hand(session, rng)
     assert [d.action for d in recorder.records[0].decisions] == events_of(events, ActionTaken)
+
+
+def test_shuffled_bots_change_seats_but_chips_stay() -> None:
+    recorder, rng = MemoryRecorder(), np.random.default_rng(1)
+    players = [None, *(create_bot(kind) for kind in BotKind)]
+    session = GameSession(players, 11, SessionConfig(shuffle_bots=True), recorder=recorder)
+    seated: list[list[str]] = []
+    for _ in range(120):
+        before = list(session.stacks)
+        play_hand(session, rng)
+        record = recorder.records[-1]
+        assert record.players[HUMAN].bot is None
+        assert [p.starting_stack - p.rebuy for p in record.players] == before
+        seated.append([p.bot.name for p in record.players if p.bot])
+    names = {kind.value for kind in BotKind}
+    assert all(set(order) == names for order in seated)
+    for place in range(4):  # 어느 자리든 네 성향이 고르게 앉는다
+        counts = [sum(order[place] == name for order in seated) for name in names]
+        assert min(counts) >= 15

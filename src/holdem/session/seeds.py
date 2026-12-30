@@ -47,5 +47,9 @@ class SeedSource:
     def delay_rng(self, hand_number: int) -> Random:
         return Random(derive_seed(self.session_seed, hand_number, "delay"))
 
+    def seating_rng(self, hand_number: int) -> Random:
+        """봇 자리를 섞는 난수."""
+        return Random(derive_seed(self.session_seed, hand_number, "seating"))
+
     def _numpy_rng(self, hand_number: int, purpose: str) -> np.random.Generator:
         return np.random.default_rng(derive_seed(self.session_seed, hand_number, purpose))
