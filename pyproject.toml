@@ -1,0 +1,43 @@
+[project]
+name = "holdem-trainer"
+version = "0.1.0"
+description = "1인용 텍사스 홀덤 연습 게임"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "pyside6-essentials>=6.12.1",
+]
+
+[project.gui-scripts]
+holdem = "holdem.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/holdem"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+# 한국어 주석/문자열에서 오탐이 나는 유니코드 검사는 끈다
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pyinstaller>=6.22.3",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
