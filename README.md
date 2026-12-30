@@ -13,6 +13,8 @@ uv run holdem        # 실행
 uv run pytest        # 테스트
 ```
 
+핸드 기록은 Windows에서 `%LOCALAPPDATA%\HoldemTrainer\hands.db`, Linux에서 `~/.local/share/HoldemTrainer/hands.db`에 저장됩니다.
+
 화면 없이 봇끼리 치고 기록을 재생할 수도 있습니다.
 
 ```bash
