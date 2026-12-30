@@ -5,6 +5,7 @@ description = "1인용 텍사스 홀덤 연습 게임"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "numpy>=2.6.0",
     "pyside6-essentials>=6.12.1",
 ]
 
@@ -24,7 +25,7 @@ addopts = "-ra --strict-markers --strict-config"
 
 [tool.mypy]
 strict = true
-files = ["src", "tests"]
+files = ["src", "tests", "scripts"]
 
 [tool.ruff]
 line-length = 100
