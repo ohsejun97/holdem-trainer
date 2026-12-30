@@ -1,0 +1,48 @@
+name: Windows exe
+
+# Windows 실행 시간은 비공개 저장소에서 비싸므로 빌드에 영향을 주는 변경 때만 돌린다.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "packaging/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/build-windows.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - run: uv run pytest
+      - run: uv run pyinstaller --noconfirm packaging/holdem.spec
+      - name: 빌드한 exe를 실제로 실행
+        shell: pwsh
+        run: |
+          $png = Join-Path $PWD "smoke.png"
+          $p = Start-Process -FilePath "dist/HoldemTrainer/HoldemTrainer.exe" `
+            -ArgumentList "--smoke-test", "`"$png`"" -PassThru
+          $null = $p.Handle
+          if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "exe가 60초 안에 종료되지 않음" }
+          if ($p.ExitCode -ne 0) { throw "exe 종료 코드: $($p.ExitCode)" }
+          if (-not (Test-Path $png)) { throw "화면 캡처가 없음" }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: HoldemTrainer-windows
+          path: dist/HoldemTrainer
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: smoke-screenshot
+          path: smoke.png
+          if-no-files-found: warn
