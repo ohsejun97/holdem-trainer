@@ -26,7 +26,7 @@ def _top_ranks(mask: int, limit: int) -> int:
     return sum(rank << shift for rank, shift in zip(ranks, RANK_SHIFTS, strict=False))
 
 
-def _straight(mask: int) -> int:
+def straight_high(mask: int) -> int:
     """스트레이트의 가장 높은 숫자. 없으면 0."""
     for high in range(14, 5, -1):
         needed = 0b11111 << (high - 6)
@@ -42,7 +42,7 @@ def _table(values: list[int]) -> IntArray:
 
 _MASKS: Final = range(_MASK_COUNT)
 _TOP: Final = {n: _table([_top_ranks(m, n) for m in _MASKS]) for n in (1, 2, 3, 5)}
-_STRAIGHT: Final = _table([_straight(m) << RANK_SHIFTS[0] for m in _MASKS])
+_STRAIGHT: Final = _table([straight_high(m) << RANK_SHIFTS[0] for m in _MASKS])
 _HIGH_BIT: Final = _table([1 << m.bit_length() >> 1 for m in _MASKS])
 _IS_FLUSH: Final = np.array([m.bit_count() >= 5 for m in _MASKS], dtype=np.bool_)
 
