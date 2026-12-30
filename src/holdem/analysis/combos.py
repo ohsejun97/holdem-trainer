@@ -18,6 +18,11 @@ COMBO_COUNT: Final = 1326
 COMBOS: Final[IntArray] = np.array(list(combinations(range(52), 2)), dtype=np.int32)
 """(1326, 2) 카드 번호."""
 
+COMBO_INDEX: Final[IntArray] = np.full((52, 52), -1, dtype=np.int32)
+"""카드 두 장(순서 무관) → 패 번호."""
+COMBO_INDEX[COMBOS[:, 0], COMBOS[:, 1]] = np.arange(COMBO_COUNT)
+COMBO_INDEX[COMBOS[:, 1], COMBOS[:, 0]] = np.arange(COMBO_COUNT)
+
 CARD_MASKS: Final[MaskArray] = np.left_shift(np.int64(1), np.arange(52, dtype=np.int64))
 COMBO_MASKS: Final[MaskArray] = CARD_MASKS[COMBOS[:, 0]] | CARD_MASKS[COMBOS[:, 1]]
 """카드 52장을 52비트로 나타낸 값. AND가 0이면 겹치는 카드가 없다."""
