@@ -30,8 +30,12 @@ class SeedSource:
             raise ValueError("세션 시드는 0 이상이어야 합니다")
         self.session_seed = session_seed
 
+    def deck_seed(self, hand_number: int) -> int:
+        """기록용. 봇에게 넘기면 안 된다."""
+        return derive_seed(self.session_seed, hand_number, "deck")
+
     def deck_rng(self, hand_number: int) -> Random:
-        return Random(derive_seed(self.session_seed, hand_number, "deck"))
+        return Random(self.deck_seed(hand_number))
 
     def bot_rng(self, hand_number: int, seat: int) -> np.random.Generator:
         return self._numpy_rng(hand_number, f"bot:{seat}")
