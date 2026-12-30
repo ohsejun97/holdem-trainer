@@ -31,3 +31,7 @@ jobs:
       - run: uv run pytest
       - name: 봇 성향 측정 (10,000핸드)
         run: uv run python scripts/measure_bots.py
+      - name: 봇끼리 10,000핸드 완주와 전체 재생
+        run: |
+          uv run python -m holdem.cli simulate --hands 10000 --seed 2026 --db sim.db
+          uv run python -m holdem.cli verify --db sim.db
